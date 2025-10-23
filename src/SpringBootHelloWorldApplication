@@ -1,0 +1,53 @@
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@SpringBootApplication
+public class SpringBootHelloWorldApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringBootHelloWorldApplication.class, args);
+    }
+
+    @Bean
+    public WebMvcConfigurer configurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
+                configurer.favorParameter(false)
+                        .ignoreAcceptHeader(false)
+                        .useRegisteredExtensionsOnly(false)
+                        .defaultContentTypeOptions()
+                        .addContentType("text/html", MediaType.TEXT_HTML)
+                        .addContentType("application/json", MediaType.APPLICATION_JSON);
+            }
+        };
+    }
+}
+
+@RestController
+class HelloWorldController {
+
+    @GetMapping("/hello-world")
+    public String helloWorld() {
+        return "Hello, World!";
+    }
+}
+
+// application.properties
+# Server port
+server.port=8080
+
+# Spring MVC view prefix and suffix
+spring.mvc.view.prefix=/WEB-INF/views/
+spring.mvc.view.suffix=.html
+
+# Thymeleaf suffix
+spring.thymeleaf.prefix=classpath:/templates/
+spring.thymeleaf.suffix=.html
+spring.thymeleaf.mode=HTML
+spring.thymeleaf.encoding=UTF-8
